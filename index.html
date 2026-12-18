@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BRELLA — PRINT | DESIGN | EMBROIDERY</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Tajawal (Arabic) + Playfair Display / Inter (Editorial Latin) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --paper-base: #efeae0;
+      --paper-deep: #e7e0d2;
+      --paper-light: #f6f2ea;
+      --charcoal: #4a4640;
+      --ink: #2c2f33;
+      --navy: #0f3047;
+      --teal: #1d4e5e;
+      --gold: #b89a66;
+      --muted: #706b63;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(239, 234, 224, 0.9), transparent 50%),
+        linear-gradient(155deg, #e8e1d5 0%, #dcd4c6 50%, #e4ddd0 100%);
+      font-family: 'Tajawal', 'Inter', sans-serif;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Playfair Display', 'Tajawal', serif;
+    }
+
+    .font-sans-clean {
+      font-family: 'Inter', 'Tajawal', sans-serif;
+    }
+
+    .cotton-paper-subtle {
+      background-color: var(--paper-light);
+      background-image:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(231, 224, 210, 0.35)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.07'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E");
+      background-size: 100% 100%, 200px 200px;
+    }
+
+    /* ============================================================
+       4-PART OPENING ENVELOPE SCREEN
+       ============================================================ */
+    #envelopeOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 100;
+      cursor: pointer;
+      overflow: hidden;
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    #envelopeOverlay.opened {
+      pointer-events: none;
+    }
+
+    .envelope-surface {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Shared paper style + GPU-accelerated slide transition for all 4 flaps */
+    .env-part {
+      position: absolute;
+      inset: 0;
+      will-change: transform, opacity;
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      transition:
+        transform 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.8s,
+        opacity 1.8s ease 1.5s;
+      pointer-events: none;
+    }
+
+    /* Left Triangle -> slides LEFT */
+    .env-fold-left {
+      z-index: 2;
+      clip-path: polygon(0 0, 50% 47%, 0 100%);
+      background-color: #f0ebe2;
+      background-image:
+        linear-gradient(125deg, rgba(255, 253, 248, 0.38) 0%, rgba(220, 211, 195, 0.28) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.14'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f1)'/%3E%3C/svg%3E");
+    }
+
+    /* Right Triangle -> slides RIGHT */
+    .env-fold-right {
+      z-index: 2;
+      clip-path: polygon(100% 0, 50% 47%, 100% 100%);
+      background-color: #eee8de;
+      background-image:
+        linear-gradient(235deg, rgba(255, 253, 248, 0.34) 0%, rgba(212, 203, 187, 0.28) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.14'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f2)'/%3E%3C/svg%3E");
+    }
+
+    /* Bottom Triangle -> slides DOWN */
+    .env-fold-bottom {
+      z-index: 3;
+      clip-path: polygon(0 100%, 50% 45.5%, 100% 100%);
+      background-color: #f1ece3;
+      background-image:
+        linear-gradient(0deg, rgba(235, 228, 214, 0.35) 0%, rgba(255, 253, 249, 0.4) 75%, rgba(220, 212, 198, 0.2) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f3'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.15'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f3)'/%3E%3C/svg%3E");
+    }
+
+    /* Top Triangle -> slides UP */
+    .env-flap-top {
+      z-index: 5;
+      clip-path: polygon(0 0, 100% 0, 50% 48%);
+      background-color: #f3efe7;
+      background-image:
+        linear-gradient(180deg, rgba(255, 253, 249, 0.45) 0%, rgba(235, 228, 214, 0.32) 75%, rgba(210, 200, 184, 0.28) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f4'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.15'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f4)'/%3E%3C/svg%3E");
+    }
+
+    /* When opened: each part moves in its own direction */
+    #envelopeOverlay.opened .env-flap-top {
+      transform: translate3d(0, -100%, 0);
+      opacity: 0;
+    }
+
+    #envelopeOverlay.opened .env-fold-bottom {
+      transform: translate3d(0, 100%, 0);
+      opacity: 0;
+    }
+
+    #envelopeOverlay.opened .env-fold-left {
+      transform: translate3d(-100%, 0, 0);
+      opacity: 0;
+    }
+
+    #envelopeOverlay.opened .env-fold-right {
+      transform: translate3d(100%, 0, 0);
+      opacity: 0;
+    }
+
+    /* Crease lines fade out cleanly when opening */
+    .crease-lines {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0.45;
+      transition: opacity 0.7s ease;
+    }
+
+    #envelopeOverlay.seal-fading .crease-lines,
+    #envelopeOverlay.opened .crease-lines {
+      opacity: 0;
+    }
+
+    /* Organic Pearl-White / Ivory Wax Seal */
+    .wax-seal-btn {
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1) translateZ(0);
+      z-index: 10;
+      width: 112px;
+      height: 112px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      will-change: transform, opacity;
+      transition:
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.85s ease;
+      filter:
+        drop-shadow(0 10px 16px rgba(58, 52, 44, 0.22))
+        drop-shadow(0 3px 5px rgba(58, 52, 44, 0.14));
+    }
+
+    .wax-seal-btn:hover {
+      transform: translate(-50%, -50%) scale(1.04) translateZ(0);
+    }
+
+    .wax-seal-btn:active {
+      transform: translate(-50%, -50%) scale(0.95) translateZ(0);
+    }
+
+    #envelopeOverlay.seal-fading .wax-seal-btn,
+    #envelopeOverlay.opened .wax-seal-btn {
+      transform: translate(-50%, -50%) scale(0.76) translateZ(0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tap-prompt-wrap {
+      position: absolute;
+      bottom: max(15vh, 56px);
+      left: 0;
+      right: 0;
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    #envelopeOverlay.seal-fading .tap-prompt-wrap,
+    #envelopeOverlay.opened .tap-prompt-wrap {
+      opacity: 0;
+    }
+
+    .tap-prompt-text {
+      color: #4a4640;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      opacity: 0.82;
+    }
+
+    .env-corner-btn {
+      background: rgba(246, 242, 234, 0.58);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(74, 70, 64, 0.16);
+      color: #4a4640;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .env-corner-btn:hover {
+      background: rgba(255, 253, 249, 0.85);
+    }
+
+    /* ============================================================
+       MAIN STOREFRONT LAYOUT
+       ============================================================ */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(58, 52, 44, 0.18);
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 20px 12px;
+      }
+      .app-shell {
+        border-radius: 30px;
+        min-height: calc(100vh - 40px);
+        border: 1px solid rgba(74, 70, 64, 0.12);
+        overflow: hidden;
+      }
+    }
+
+    #storefrontContent {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.985);
+      will-change: transform, opacity;
+      transition:
+        opacity 2.0s cubic-bezier(0.22, 1, 0.36, 1) 1.1s,
+        transform 2.0s cubic-bezier(0.22, 1, 0.36, 1) 1.1s;
+    }
+
+    #storefrontContent.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .stationery-card {
+      background: rgba(255, 253, 249, 0.82);
+      border: 1px solid rgba(74, 70, 64, 0.12);
+      box-shadow: 0 8px 24px rgba(58, 52, 44, 0.06);
+      border-radius: 22px;
+    }
+
+    .soft-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(74, 70, 64, 0.2), transparent);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 32, 29, 0.6);
+      backdrop-filter: blur(6px);
+      z-index: 160;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tiny Translucent Floating Corner Toggles (Language + Sound) -->
+  <div class="fixed top-4 left-4 right-4 z-[130] flex items-center justify-between pointer-events-none max-w-[480px] mx-auto">
+    <button
+      id="langToggleBtn"
+      type="button"
+      class="top-control env-corner-btn pointer-events-auto px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wider active:scale-95"
+      aria-label="Switch language"
+    >
+      EN
+    </button>
+
+    <button
+      id="soundToggleBtn"
+      type="button"
+      class="top-control env-corner-btn pointer-events-auto w-8 h-8 rounded-full flex items-center justify-center active:scale-95"
+      aria-label="Toggle sound"
+      title="Sound"
+    >
+      <svg id="soundOnIcon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      </svg>
+      <svg id="soundOffIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="22" y1="9" x2="16" y2="15"></line>
+        <line x1="16" y1="9" x2="22" y2="15"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       OPENING 4-PART COTTON PAPER ENVELOPE SCREEN
+       ========================================================= -->
+  <div
+    id="envelopeOverlay"
+    role="dialog"
+    aria-label="BRELLA Envelope"
+    onclick="openEnvelope(event)"
+  >
+    <div class="envelope-surface">
+      <div class="env-part env-fold-left"></div>
+      <div class="env-part env-fold-right"></div>
+      <div class="env-part env-fold-bottom"></div>
+      <div class="env-part env-flap-top"></div>
+
+      <svg class="crease-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <line x1="0" y1="0" x2="50" y2="47" stroke="#5f584e" stroke-width="0.22" stroke-opacity="0.45" />
+        <line x1="100" y1="0" x2="50" y2="47" stroke="#5f584e" stroke-width="0.22" stroke-opacity="0.45" />
+        <line x1="0" y1="100" x2="50" y2="45.5" stroke="#5f584e" stroke-width="0.2" stroke-opacity="0.38" />
+        <line x1="100" y1="100" x2="50" y2="45.5" stroke="#5f584e" stroke-width="0.2" stroke-opacity="0.38" />
+      </svg>
+    </div>
+
+    <button
+      id="waxSealBtn"
+      type="button"
+      class="wax-seal-btn"
+      aria-label="Tap the seal to open"
+      onclick="openEnvelope(event)"
+    >
+      <svg viewBox="0 0 120 120" class="w-full h-full pointer-events-none" aria-hidden="true">
+        <defs>
+          <radialGradient id="waxRim" cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stop-color="#fdfbf7" />
+            <stop offset="48%" stop-color="#f0ebe2" />
+            <stop offset="82%" stop-color="#ddd5c7" />
+            <stop offset="100%" stop-color="#c9bfb0" />
+          </radialGradient>
+          <radialGradient id="waxBasin" cx="62%" cy="65%" r="65%">
+            <stop offset="0%" stop-color="#f3eee6" />
+            <stop offset="65%" stop-color="#e3dcd0" />
+            <stop offset="100%" stop-color="#cbc2b3" />
+          </radialGradient>
+          <linearGradient id="rimHighlight" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+            <stop offset="50%" stop-color="#f2ede4" stop-opacity="0.25" />
+            <stop offset="100%" stop-color="#b8ae9d" stop-opacity="0.45" />
+          </linearGradient>
+        </defs>
+
+        <path
+          d="M60 8
+             C74 7, 89 12, 99 24
+             C109 35, 113 49, 111 63
+             C109 78, 102 93, 90 102
+             C77 111, 61 114, 46 111
+             C32 108, 18 99, 12 85
+             C6 71, 7 54, 12 40
+             C18 25, 31 15, 45 10
+             C50 9, 55 8, 60 8 Z"
+          fill="url(#waxRim)"
+        />
+        <path
+          d="M60 12
+             C72 11, 86 16, 95 27
+             C104 37, 108 50, 106 62
+             C104 75, 98 89, 86 98
+             C75 106, 61 109, 48 106
+             C35 103, 22 95, 17 82
+             C11 69, 12 54, 17 42
+             C22 29, 34 19, 46 15
+             C51 13, 55 12, 60 12 Z"
+          fill="none"
+          stroke="url(#rimHighlight)"
+          stroke-width="2.2"
+        />
+        <circle cx="60" cy="60" r="35" fill="url(#waxBasin)" />
+        <circle cx="60" cy="60" r="35" fill="none" stroke="rgba(130, 120, 104, 0.25)" stroke-width="1.2" />
+
+        <image href="logo-mark.png" x="32" y="29" width="56" height="62" preserveAspectRatio="xMidYMid meet" />
+      </svg>
+    </button>
+
+    <div class="tap-prompt-wrap">
+      <p id="tapPromptText" class="tap-prompt-text" data-i18n="tapPrompt">اضغط على الختم للفتح</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN STOREFRONT APPLICATION (Revealed Beneath Envelope)
+       ========================================================= -->
+  <main class="app-shell cotton-paper-subtle">
+    <div id="storefrontContent" class="px-5 pt-16 pb-10 space-y-8">
+
+      <!-- 1. Brand Header (Vertical Centered Layout) -->
+      <header class="flex flex-col items-center text-center pt-3 pb-1">
+        <img
+          src="logoo.png"
+          alt="BRELLA"
+          class="block w-[220px] max-w-[75%] h-auto mx-auto mb-3 object-contain mix-blend-multiply"
+        />
+        <p class="font-sans-clean text-[11px] font-semibold tracking-[0.26em] text-[#8a7550] mt-2 uppercase">
+          PRINT &nbsp;|&nbsp; DESIGN &nbsp;|&nbsp; EMBROIDERY
+        </p>
+
+        <div class="soft-divider w-28 mx-auto my-4"></div>
+
+        <p class="text-[15px] font-semibold text-[#2c2f33]" data-i18n="tagline">
+    
+        </p>
+        <p class="text-xs text-[#706b63] mt-1.5 leading-relaxed max-w-xs mx-auto" data-i18n="heroSub">
+          نحوّل أفكارك إلى مطبوعات فاخرة، تصاميم عصرية، وتطريز متقن يعكس هوية علامتك التجارية.
+        </p>
+      </header>
+
+      <!-- 2. Quick Actions & QR Share -->
+      <section class="stationery-card p-3.5 space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <a
+            href="https://wa.me/9647507109906"
+            target="_blank"
+            rel="noopener"
+            class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-[#0f3047] text-[#f6f2ea] text-xs font-bold shadow-sm hover:bg-[#1d4e5e] transition active:scale-95"
+          >
+            <svg class="w-4 h-4 text-[#dfd0b1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span data-i18n="whatsappBtn">طلب عبر واتساب</span>
+          </a>
+
+          <a
+            href="tel:+9647503969006"
+            class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-[#f6f2ea] border border-[#4a4640]/20 text-[#0f3047] text-xs font-bold hover:bg-white transition active:scale-95"
+          >
+            <svg class="w-4 h-4 text-[#8a7550]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            <span data-i18n="callBtn">اتصال مباشر</span>
+          </a>
+        </div>
+
+        <div class="flex items-center justify-between pt-2.5 border-t border-[#4a4640]/10 text-[11px] font-semibold text-[#5a564f]">
+          <a href="https://instagram.com/brella.iq" target="_blank" rel="noopener" class="hover:text-[#0f3047] transition">
+            @brella.iq
+          </a>
+          <button id="openQrHeaderBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#efeae0] text-[#0f3047] hover:bg-[#e5dfd2] transition active:scale-95">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <path d="M14 14h3v3h-3z"></path>
+              <path d="M20 14v7h-7"></path>
+            </svg>
+            <span data-i18n="qrBtn">مشاركة QR Code</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Daily Portfolio Showcase -->
+      <section id="portfolio" class="space-y-4">
+        <div class="text-center">
+          <p class="text-[10px] uppercase tracking-[0.26em] text-[#8a7550] font-bold">PORTFOLIO</p>
+          <h2 class="text-xl font-bold text-[#0f3047] mt-0.5" data-i18n="portfolioTitle">معرض الأعمال اليومي</h2>
+        </div>
+
+        <div id="filterTabs" class="flex items-center justify-center gap-2 flex-wrap">
+          <button type="button" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0f3047] text-[#f6f2ea] shadow-sm transition" data-i18n="filterAll">الكل</button>
+          <button type="button" data-filter="print" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f6f2ea] border border-[#4a4640]/18 text-[#4a4640] hover:text-[#0f3047] transition" data-i18n="filterPrint">طباعة</button>
+          <button type="button" data-filter="design" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f6f2ea] border border-[#4a4640]/18 text-[#4a4640] hover:text-[#0f3047] transition" data-i18n="filterDesign">تصميم</button>
+          <button type="button" data-filter="embroidery" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f6f2ea] border border-[#4a4640]/18 text-[#4a4640] hover:text-[#0f3047] transition" data-i18n="filterEmbroidery">تطريز</button>
+        </div>
+
+        <div id="portfolioGrid" class="grid grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- 4. Services Section -->
+      <section id="services" class="space-y-4">
+        <div class="text-center">
+          <p class="text-[10px] uppercase tracking-[0.26em] text-[#8a7550] font-bold">SERVICES</p>
+          <h2 class="text-xl font-bold text-[#0f3047] mt-0.5" data-i18n="servicesTitle">خدماتنا</h2>
+        </div>
+
+        <div class="space-y-3">
+          <div class="stationery-card p-4 flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#0f3047] text-[#e5d6b8] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-sm font-bold text-[#0f3047]" data-i18n="srvPrintTitle">PRINT — الطباعة</h3>
+              <p class="text-xs text-[#6a655d] mt-1 leading-relaxed" data-i18n="srvPrintDesc">طباعة فاخرة للكروت، الفواتير، الأكياس، والملصقات بأعلى دقة وألوان متناسقة.</p>
+              <a href="https://wa.me/9647507109906?text=Hello%20BRELLA%2C%20I%20want%20to%20order%20Print%20service" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-2 text-[11px] font-bold text-[#1d4e5e] hover:text-[#0f3047] transition" data-i18n="orderNow">اطلب الآن ←</a>
+            </div>
+          </div>
+
+          <div class="stationery-card p-4 flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#0f3047] text-[#e5d6b8] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                <path d="M2 2l7.586 7.586"></path>
+                <circle cx="11" cy="11" r="2"></circle>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-sm font-bold text-[#0f3047]" data-i18n="srvDesignTitle">DESIGN — التصميم</h3>
+              <p class="text-xs text-[#6a655d] mt-1 leading-relaxed" data-i18n="srvDesignDesc">بناء هويات بصرية، شعارات، تصاميم سوشيال ميديا، ومطبوعات عصرية مميزة.</p>
+              <a href="https://wa.me/9647507109906?text=Hello%20BRELLA%2C%20I%20want%20to%20order%20Design%20service" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-2 text-[11px] font-bold text-[#1d4e5e] hover:text-[#0f3047] transition" data-i18n="orderNow">اطلب الآن ←</a>
+            </div>
+          </div>
+
+          <div class="stationery-card p-4 flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#0f3047] text-[#e5d6b8] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M8 12s1.5-4 4-4 4 4 4 4-1.5 4-4 4-4-4-4-4z"></path>
+                <circle cx="12" cy="12" r="1.5"></circle>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-sm font-bold text-[#0f3047]" data-i18n="srvEmbTitle">EMBROIDERY — التطريز</h3>
+              <p class="text-xs text-[#6a655d] mt-1 leading-relaxed" data-i18n="srvEmbDesc">تطريز احترافي على الملابس، الكابات، والأقمشة باستخدام خيوط فاخرة ومتينة.</p>
+              <a href="https://wa.me/9647507109906?text=Hello%20BRELLA%2C%20I%20want%20to%20order%20Embroidery%20service" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-2 text-[11px] font-bold text-[#1d4e5e] hover:text-[#0f3047] transition" data-i18n="orderNow">اطلب الآن ←</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Store Location / Venue -->
+      <section id="location" class="space-y-4">
+        <div class="text-center">
+          <p class="text-[10px] uppercase tracking-[0.26em] text-[#8a7550] font-bold">THE VENUE</p>
+          <h2 class="text-xl font-bold text-[#0f3047] mt-0.5" data-i18n="locationTitle">موقع المتجر</h2>
+        </div>
+
+        <div class="stationery-card overflow-hidden">
+          <div class="h-36 relative bg-[#e6dfd3] overflow-hidden border-b border-[#4a4640]/12">
+            <svg class="w-full h-full opacity-95" viewBox="0 0 420 160" preserveAspectRatio="xMidYMid slice">
+              <rect width="420" height="160" fill="#ebe4d8"/>
+              <path d="M0 42 L420 58" stroke="#ffffff" stroke-width="10"/>
+              <path d="M0 118 L420 96" stroke="#ffffff" stroke-width="7"/>
+              <path d="M120 0 L146 160" stroke="#ffffff" stroke-width="8"/>
+              <path d="M295 0 L265 160" stroke="#ffffff" stroke-width="9"/>
+              <rect x="155" y="64" width="90" height="32" rx="6" fill="#dce3e0" stroke="#c0cbc6" stroke-width="1"/>
+              <circle cx="210" cy="78" r="22" fill="rgba(15,48,71,0.14)"/>
+              <circle cx="210" cy="78" r="10" fill="#0f3047" stroke="#f6f2ea" stroke-width="3"/>
+              <circle cx="210" cy="78" r="3" fill="#e5d6b8"/>
+            </svg>
+            <span class="absolute bottom-2.5 right-2.5 bg-[#0f3047]/90 text-[#f6f2ea] text-[10px] font-semibold px-2.5 py-1 rounded-full">
+              Duhok · Iraq
+            </span>
+          </div>
+
+          <div class="p-4 text-center space-y-2.5">
+            <h3 class="text-sm font-bold text-[#0f3047]" data-i18n="storeAddrTitle">BRELLA — دهوك</h3>
+            <p class="text-xs text-[#6a655d]" data-i18n="storeAddrText">دهوك - شارع السينما - بناية نوروز</p>
+            <p class="text-[11px] font-sans-clean text-[#4a4640]" dir="ltr">+964 750 710 9906 &nbsp;|&nbsp; +964 750 396 9006</p>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Duhok+Cinema+Road+Newroz+Building"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[#0f3047] text-[#f6f2ea] text-xs font-bold shadow-sm hover:bg-[#1d4e5e] transition active:scale-95"
+            >
+              <svg class="w-4 h-4 text-[#dfd0b1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span data-i18n="directionsBtn">الاتجاهات على الخريطة</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Footer -->
+      <footer class="pt-2 pb-4 text-center space-y-4">
+        <div class="soft-divider w-24 mx-auto"></div>
+
+        <button
+          id="openQrFooterBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#f6f2ea] border border-[#4a4640]/20 text-[#0f3047] text-xs font-bold shadow-sm hover:bg-white transition active:scale-95"
+        >
+          <svg class="w-4 h-4 text-[#8a7550]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M20 14v7h-7"></path>
+          </svg>
+          <span data-i18n="qrBtn">مشاركة QR Code</span>
+        </button>
+
+        <div class="space-y-1">
+          <p class="font-sans-clean text-[11px] font-bold tracking-[0.2em] text-[#0f3047]">
+            @BRELLA.IQ · PRINT | DESIGN | EMBROIDERY
+          </p>
+          <p class="text-[11px] text-[#706b63]" data-i18n="footerCopy">
+            © 2026 BRELLA — جميع الحقوق محفوظة
+          </p>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- Portfolio Preview Modal -->
+  <div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="stationery-card w-full max-w-sm overflow-hidden">
+      <div id="modalArt" class="h-52 w-full"></div>
+      <div class="p-4 space-y-2">
+        <div class="flex items-center justify-between text-[11px] font-semibold">
+          <span id="modalCategory" class="px-2.5 py-0.5 rounded-full bg-[#0f3047] text-[#e5d6b8]"></span>
+          <span id="modalDate" class="text-[#706b63]"></span>
+        </div>
+        <h3 id="modalTitle" class="text-base font-bold text-[#0f3047]"></h3>
+        <p id="modalDesc" class="text-xs text-[#6a655d] leading-relaxed"></p>
+        <div class="flex items-center gap-2 pt-2">
+          <a href="https://wa.me/9647507109906" target="_blank" rel="noopener" class="flex-1 text-center py-2.5 rounded-xl bg-[#0f3047] text-[#f6f2ea] text-xs font-bold hover:bg-[#1d4e5e] transition" data-i18n="modalOrder">اطلب عملاً مشابهاً</a>
+          <button id="closePreviewBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#f6f2ea] border border-[#4a4640]/20 text-[#0f3047] text-xs font-bold" data-i18n="closeBtn">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Share Modal -->
+  <div id="qrModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="stationery-card w-full max-w-xs p-5 text-center space-y-4">
+      <div>
+        <h3 class="font-serif-editorial text-2xl font-bold text-[#0f3047]">BRELLA</h3>
+        <p class="text-[11px] text-[#706b63] mt-0.5" data-i18n="qrSubtitle">امسح الرمز لفتح واجهة المتجر الرقمية</p>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-2xl border border-[#4a4640]/15 inline-block shadow-inner">
+        <img
+          id="qrImage"
+          src=""
+          alt="BRELLA Storefront QR Code"
+          class="w-44 h-44 object-contain"
+          onerror="this.src='https://placehold.co/180x180/f6f2ea/0f3047?text=BRELLA+QR'"
+        />
+      </div>
+
+      <p class="text-[11px] font-bold tracking-[0.18em] text-[#0f3047]">@BRELLA.IQ</p>
+      <button id="closeQrBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#0f3047] text-[#f6f2ea] text-xs font-bold" data-i18n="closeBtn">إغلاق</button>
+    </div>
+  </div>
+
+  <script>
+    let isOpened = false;
+    let currentLang = "ar";
+    let currentFilter = "all";
+    let soundEnabled = false;
+    let audioCtx = null;
+    // Remove overlay from DOM flow after all 4 parts finish sliding out (800ms delay + 2600ms duration = 3400ms)
+      setTimeout(() => {
+        if (overlay) overlay.style.display = "none";
+      }, 3600);
+    const I18N = {
+      ar: {
+        dir: "rtl",
+        toggleLabel: "EN",
+        // tagline: "واجهة متجر رقمية / معرض أعمال يومي",
+        tapPrompt: "اضغط على الختم للفتح",
+        heroSub: "نحوّل أفكارك إلى مطبوعات فاخرة، تصاميم عصرية، وتطريز متقن يعكس هوية علامتك التجارية.",
+        whatsappBtn: "طلب عبر واتساب",
+        callBtn: "اتصال مباشر",
+        portfolioTitle: "معرض الأعمال اليومي",
+        filterAll: "الكل",
+        filterPrint: "طباعة",
+        filterDesign: "تصميم",
+        filterEmbroidery: "تطريز",
+        servicesTitle: "خدماتنا",
+        srvPrintTitle: "PRINT — الطباعة",
+        srvPrintDesc: "طباعة فاخرة للكروت، الفواتير، الأكياس، والملصقات بأعلى دقة وألوان متناسقة.",
+        srvDesignTitle: "DESIGN — التصميم",
+        srvDesignDesc: "بناء هويات بصرية، شعارات، تصاميم سوشيال ميديا، ومطبوعات عصرية مميزة.",
+        srvEmbTitle: "EMBROIDERY — التطريز",
+        srvEmbDesc: "تطريز احترافي على الملابس، الكابات، والأقمشة باستخدام خيوط فاخرة ومتينة.",
+        orderNow: "اطلب الآن ←",
+        locationTitle: "موقع المتجر",
+        storeAddrTitle: "BRELLA — دهوك",
+        storeAddrText: "دهوك - شارع السينما - بناية نوروز",
+        directionsBtn: "الاتجاهات على الخريطة",
+        qrBtn: "مشاركة QR Code",
+        qrSubtitle: "امسح الرمز لفتح واجهة المتجر الرقمية",
+        modalOrder: "اطلب عملاً مشابهاً",
+        closeBtn: "إغلاق",
+        footerCopy: "© 2026 BRELLA — جميع الحقوق محفوظة"
+      },
+      en: {
+        dir: "ltr",
+        toggleLabel: "AR",
+        tagline: "Digital Storefront / Daily Portfolio Showcase",
+        tapPrompt: "TAP THE SEAL TO OPEN",
+        heroSub: "We craft luxury printing, modern brand design, and precision embroidery tailored for your business.",
+        whatsappBtn: "WhatsApp Order",
+        callBtn: "Call Store",
+        portfolioTitle: "Daily Portfolio",
+        filterAll: "All",
+        filterPrint: "Print",
+        filterDesign: "Design",
+        filterEmbroidery: "Embroidery",
+        servicesTitle: "Our Services",
+        srvPrintTitle: "PRINT",
+        srvPrintDesc: "Luxury printing for business cards, invoices, bags, and stickers with vivid accuracy.",
+        srvDesignTitle: "DESIGN",
+        srvDesignDesc: "Visual identities, logos, social media campaigns, and refined stationery design.",
+        srvEmbTitle: "EMBROIDERY",
+        srvEmbDesc: "Professional embroidery on apparel, caps, and fabrics using durable premium threads.",
+        orderNow: "Order Now →",
+        locationTitle: "The Venue",
+        storeAddrTitle: "BRELLA — Duhok",
+        storeAddrText: "Duhok, Cinema Road, Newroz Building",
+        directionsBtn: "Get Directions",
+        qrBtn: "Share QR Code",
+        qrSubtitle: "Scan to open the digital storefront",
+        modalOrder: "Order Similar Work",
+        closeBtn: "Close",
+        footerCopy: "© 2026 BRELLA — All rights reserved"
+      }
+    };
+
+    const PORTFOLIO_ITEMS = [
+      {
+        id: 1,
+        category: "print",
+        date: "2026-12-18",
+        title_ar: "كروت عمل فاخرة",
+        title_en: "Luxury Foil Cards",
+        desc_ar: "طباعة كروت شخصية على ورق قطني سميك مع تفاصيل بارزة.",
+        desc_en: "Thick cotton stationery cards finished with warm embossed accents.",
+        svg: `<svg viewBox="0 0 180 120" class="w-full h-full"><rect width="180" height="120" fill="#0f3047"/><rect x="28" y="34" width="96" height="58" rx="6" fill="#f6f2ea" transform="rotate(-6 76 63)"/><rect x="52" y="28" width="96" height="58" rx="6" fill="#efeae0" stroke="#b89a66" stroke-width="1.5" transform="rotate(5 100 57)"/><text x="100" y="61" text-anchor="middle" font-family="Playfair Display, serif" font-size="14" font-weight="700" fill="#0f3047">BRELLA</text></svg>`
+      },
+      {
+        id: 2,
+        category: "embroidery",
+        date: "2026-12-17",
+        title_ar: "تطريز شعار على كاب",
+        title_en: "Embroidered Cap Logo",
+        desc_ar: "تطريز ثلاثي الأبعاد بخيوط فاخرة مقاومة للغسيل والاستخدام اليومي.",
+        desc_en: "3D raised logo embroidery crafted with durable premium threads.",
+        svg: `<svg viewBox="0 0 180 120" class="w-full h-full"><rect width="180" height="120" fill="#e7e0d2"/><circle cx="90" cy="60" r="38" fill="none" stroke="#b89a66" stroke-width="2" stroke-dasharray="4 3"/><circle cx="90" cy="60" r="30" fill="#0f3047"/><text x="90" y="69" text-anchor="middle" font-family="Playfair Display, serif" font-size="28" font-weight="700" fill="#e5d6b8">B</text></svg>`
+      },
+      {
+        id: 3,
+        category: "design",
+        date: "2026-12-16",
+        title_ar: "هوية بصرية كاملة",
+        title_en: "Brand Identity System",
+        desc_ar: "تصميم شعار متكامل مع دليل ألوان وخطوط ونماذج تغليف عصرية.",
+        desc_en: "Full logo suite, color palette, typography, and modern packaging mockups.",
+        svg: `<svg viewBox="0 0 180 120" class="w-full h-full"><rect width="180" height="120" fill="#1d4e5e"/><circle cx="64" cy="60" r="24" fill="#b89a66" opacity="0.9"/><circle cx="94" cy="60" r="24" fill="#efeae0" opacity="0.9"/><circle cx="122" cy="60" r="14" fill="#0f3047" stroke="#e5d6b8" stroke-width="2"/></svg>`
+      },
+      {
+        id: 4,
+        category: "print",
+        date: "2026-12-15",
+        title_ar: "أكياس تغليف ورقية",
+        title_en: "Boutique Paper Bags",
+        desc_ar: "أكياس هدايا فاخرة بمقابض مجدولة وطباعة شعار دقيقة للعلامات التجارية.",
+        desc_en: "Custom boutique shopping bags with braided handles and crisp branding.",
+        svg: `<svg viewBox="0 0 180 120" class="w-full h-full"><rect width="180" height="120" fill="#e9e2d6"/><path d="M74 38 C74 18, 106 18, 106 38" fill="none" stroke="#0f3047" stroke-width="3"/><rect x="56" y="38" width="68" height="62" rx="4" fill="#f6f2ea" stroke="#b89a66" stroke-width="1.5"/><text x="90" y="73" text-anchor="middle" font-family="Playfair Display, serif" font-size="11" font-weight="700" fill="#0f3047" letter-spacing="2">BRELLA</text></svg>`
+      }
+    ];
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.48);
+      } catch (err) {}
+    }
+
+    function openEnvelope(event) {
+      if (event && event.target && event.target.closest && event.target.closest(".top-control")) {
+        return;
+      }
+      if (isOpened) return;
+      isOpened = true;
+
+      playChime();
+
+      const overlay = document.getElementById("envelopeOverlay");
+      const content = document.getElementById("storefrontContent");
+
+      requestAnimationFrame(() => {
+        if (overlay) {
+          overlay.classList.add("seal-fading");
+          overlay.classList.add("opened");
+        }
+        if (content) content.classList.add("visible");
+      });
+
+      // Remove overlay from DOM flow after all 4 parts finish sliding out (450ms delay + 1350ms duration = 1800ms)
+      setTimeout(() => {
+        if (overlay) overlay.style.display = "none";
+      }, 2000);
+    }
+
+    function renderPortfolio() {
+      const grid = document.getElementById("portfolioGrid");
+      if (!grid) return;
+      const items = currentFilter === "all"
+        ? PORTFOLIO_ITEMS
+        : PORTFOLIO_ITEMS.filter(item => item.category === currentFilter);
+
+      grid.innerHTML = "";
+      items.forEach(item => {
+        const title = currentLang === "ar" ? item.title_ar : item.title_en;
+        const catLabel = I18N[currentLang][
+          item.category === "print" ? "filterPrint" :
+          item.category === "design" ? "filterDesign" : "filterEmbroidery"
+        ];
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "stationery-card overflow-hidden text-start hover:-translate-y-0.5 transition active:scale-[0.98]";
+        card.innerHTML = `
+          <div class="h-28 w-full relative overflow-hidden">
+            ${item.svg}
+            <span class="absolute top-2 ${currentLang === 'ar' ? 'right-2' : 'left-2'} px-2 py-0.5 rounded-full bg-[#0f3047]/85 text-[#e5d6b8] text-[9px] font-bold">
+              ${catLabel}
+            </span>
+          </div>
+          <div class="p-2.5">
+            <h3 class="text-xs font-bold text-[#0f3047] truncate">${title}</h3>
+            <p class="text-[10px] text-[#706b63] mt-0.5">${item.date}</p>
+          </div>
+        `;
+        card.addEventListener("click", () => openPreviewModal(item));
+        grid.appendChild(card);
+      });
+    }
+
+    function openPreviewModal(item) {
+      const catLabel = I18N[currentLang][
+        item.category === "print" ? "filterPrint" :
+        item.category === "design" ? "filterDesign" : "filterEmbroidery"
+      ];
+      document.getElementById("modalArt").innerHTML = item.svg;
+      document.getElementById("modalCategory").textContent = catLabel;
+      document.getElementById("modalDate").textContent = item.date;
+      document.getElementById("modalTitle").textContent = currentLang === "ar" ? item.title_ar : item.title_en;
+      document.getElementById("modalDesc").textContent = currentLang === "ar" ? item.desc_ar : item.desc_en;
+      document.getElementById("previewModal").classList.add("open");
+    }
+
+    function openQrModal() {
+      const qrImg = document.getElementById("qrImage");
+      if (qrImg) {
+        const targetUrl = encodeURIComponent(window.location.href);
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&color=0f3047&bgcolor=ffffff&data=${targetUrl}`;
+      }
+      document.getElementById("qrModal").classList.add("open");
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      const langBtn = document.getElementById("langToggleBtn");
+      if (langBtn) langBtn.textContent = t.toggleLabel;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (t[key]) el.textContent = t[key];
+      });
+      renderPortfolio();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const overlay = document.getElementById("envelopeOverlay");
+      const waxSeal = document.getElementById("waxSealBtn");
+
+      if (overlay) {
+        overlay.addEventListener("touchend", (e) => {
+          if (e.target && e.target.closest && e.target.closest(".top-control")) return;
+          openEnvelope(e);
+        }, { passive: true });
+      }
+
+      if (waxSeal) {
+        waxSeal.addEventListener("touchend", (e) => {
+          e.stopPropagation();
+          openEnvelope(e);
+        }, { passive: true });
+      }
+
+      const previewModal = document.getElementById("previewModal");
+      document.getElementById("closePreviewBtn").addEventListener("click", () => {
+        previewModal.classList.remove("open");
+      });
+      previewModal.addEventListener("click", (e) => {
+        if (e.target === previewModal) previewModal.classList.remove("open");
+      });
+
+      const qrModal = document.getElementById("qrModal");
+      document.getElementById("openQrHeaderBtn").addEventListener("click", openQrModal);
+      document.getElementById("openQrFooterBtn").addEventListener("click", openQrModal);
+      document.getElementById("closeQrBtn").addEventListener("click", () => {
+        qrModal.classList.remove("open");
+      });
+      qrModal.addEventListener("click", (e) => {
+        if (e.target === qrModal) qrModal.classList.remove("open");
+      });
+
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach(b => {
+            b.className = "filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f6f2ea] border border-[#4a4640]/18 text-[#4a4640] hover:text-[#0f3047] transition";
+          });
+          btn.className = "filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0f3047] text-[#f6f2ea] shadow-sm transition";
+          renderPortfolio();
+        });
+      });
+
+      document.getElementById("langToggleBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        applyLanguage(currentLang === "ar" ? "en" : "ar");
+      });
+
+      document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        soundEnabled = !soundEnabled;
+        document.getElementById("soundOnIcon").classList.toggle("hidden", !soundEnabled);
+        document.getElementById("soundOffIcon").classList.toggle("hidden", soundEnabled);
+        if (soundEnabled) playChime();
+      });
+
+      applyLanguage("ar");
+    });
+  </script>
+</body>
+</html>
